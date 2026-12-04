@@ -70,6 +70,8 @@ Make another request only when you need it:
 
 For a large PR, read-only checks (claims against the code, callers and docs
 the change should touch) can run in parallel while builds download.
+In Go, find callers through gopls references (MCP or LSP) when they are
+available, and otherwise with grep.
 Subagents never run `ddev`, `make test`, or anything else that uses Docker;
 that stays in the main session, under the lock from step 2.
 
