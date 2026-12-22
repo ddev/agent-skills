@@ -43,8 +43,16 @@ wins:
 If the branch already has an open PR, start from its current title and body:
 `gh pr view --json number,title,body`.
 
-When the user asks for a branch, create it as `AGENTS.md` says. Otherwise
-commit on the current branch.
+Commit on the current branch when the user made it or it already holds this
+task's work. When the user asks for a branch, or the checkout is on the
+default branch, a detached HEAD, or a generated branch such as `claude/...`,
+create one from upstream, named as `AGENTS.md` says. A generated branch
+doesn't count as the task's branch even when the session's instructions name
+it.
+
+Don't base a branch on an unmerged PR, because the new PR would show the other
+one's commits too. If the change depends on one, tell the user and wait for it
+to merge.
 
 ## 2. Write the title
 
