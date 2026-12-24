@@ -24,11 +24,13 @@ self-hosted sessions, read `<skill dir>/github-rest.md`.
 - **Re-review** ("review again", or the user already reviewed it): check
   that each earlier point was fixed or answered, then review and retest the
   diff from the last reviewed commit (the review's `commit=`) to the head.
-  If that commit is unknown, say so and review the full diff.
+  If that commit is unknown, say so and review the full diff. Also check
+  code that the earlier review covered but the new commits now affect.
 - **Local branch or last commit:** use the local build as the candidate.
   Compare a branch with its intended target; compare the last commit with its
-  first parent unless the user gives another base. Check that the commit body
-  describes the resulting behavior, not the steps that led to it.
+  first parent unless the user gives another base. Without an open PR, check
+  that the commit body describes the resulting behavior, not the steps that
+  led to it, because it becomes the PR body.
 - **Read only** (the user asks only to read the diff, or for a quick look):
   steps 1 and 3, without builds or Docker. Say in the answer that nothing
   ran.
@@ -206,8 +208,10 @@ do, and compare it with the intended target branch at a recorded SHA.
 
 ## 3. What to look for
 
-- **Every claim holds up:** the PR body, docs, commit messages and code
-  comments, checked against the code and your runs.
+- **Every claim holds up:** the PR body, docs and code comments, checked
+  against the code and your runs. Skip the commit messages of a PR, even when
+  they are outdated or differ from the PR body. DDEV squash-merges with only
+  the PR title, so they never reach `main`.
 - **Is the change needed at all,** and is there a simpler design? A new flag,
   key binding, config option or command has to be maintained forever.
 - **Who does the work.** Prefer DDEV handling something itself over asking
@@ -228,6 +232,11 @@ do, and compare it with the intended target branch at a recorded SHA.
 
 **Trace each finding and reproduce it when feasible.** Give its trigger,
 impact and evidence, and rank it by how many users are likely to hit it.
+
+**Find everything in one round,** because each extra round costs the author
+another push. After the last finding, go through the whole diff and this list
+once more. In a re-review, say which findings are in code you reviewed
+before, and leave out the minor ones among them.
 
 ## 4. Answer the user
 
@@ -256,9 +265,13 @@ it, not like AI output.
   "Two things to fix before merge." What was tested goes in the second
   paragraph, never first. Maintainers skim, so don't open with "Claude Code
   tested..." and leave the verdict for later.
-- **Short:** two or three sentences per point, plus a snippet if it helps.
+- **Short:** two or three sentences per point, plus a snippet if it helps. An
+  approval with nothing to fix is one or two sentences in total.
   Use a `1.` `2.` `3.` list for several points, with minor ones last under
   `Small things:`.
+- **Approval with suggestions:** say so in the first line, so the author
+  doesn't miss them, and say whether they need another review. For example,
+  "Approving, with two optional suggestions below. No new review needed."
 - **Plain:** short sentences. Avoid:
     - headings or bold lead-ins
     - restating the PR or a praise paragraph

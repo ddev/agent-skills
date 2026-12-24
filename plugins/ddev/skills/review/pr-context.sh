@@ -22,7 +22,7 @@ query($owner: String!, $name: String!, $n: Int!) {
       headRepository { nameWithOwner }
       body
       files(first: 100) { totalCount nodes { path additions deletions } }
-      commits(first: 100) { totalCount nodes { commit { oid messageHeadline messageBody } } }
+      commits(first: 100) { totalCount nodes { commit { oid messageHeadline } } }
       head: commits(last: 1) { nodes { commit { statusCheckRollup { state
         contexts(first: 100) { nodes {
           ... on CheckRun { name status conclusion detailsUrl }
@@ -42,7 +42,7 @@ def who: .author.login // "ghost";
 .data.viewer.login as $me
 | .data.repository.pullRequest as $p
 | "# #\($p.number) \($p.title)\n\($p.url)\nstate=\($p.state) draft=\($p.isDraft) author=\($p | who) association=\($p.authorAssociation) viewer=\($me)\nbase=\($p.baseRefName) \($p.baseRefOid)\nhead=\($p.headRepository.nameWithOwner // "?"):\($p.headRefName) \($p.headRefOid)\n\n## Body\n\($p.body)\n"
-, "## Commits\n" + more($p.commits; "commits") + ([$p.commits.nodes[].commit | "- \(.oid[0:9]) \(.messageHeadline)" + (if .messageBody != "" then "\n\(.messageBody | gsub("\n"; "\n  ") | "  " + .)" else "" end)] | join("\n")) + "\n"
+, "## Commits\n" + more($p.commits; "commits") + ([$p.commits.nodes[].commit | "- \(.oid[0:9]) \(.messageHeadline)"] | join("\n")) + "\n"
 , "## Files\n" + more($p.files; "files") + ([$p.files.nodes[] | "- \(.path) +\(.additions) -\(.deletions)"] | join("\n")) + "\n"
 , "## Checks: \($p.head.nodes[0].commit.statusCheckRollup.state // "none")\n" + ([$p.head.nodes[0].commit.statusCheckRollup.contexts.nodes[]? | select((.conclusion // .state // .status) as $s | $s != "SUCCESS" and $s != "SKIPPED" and $s != "NEUTRAL") | "- \(.name // .context): \(.conclusion // .state // .status) \(.detailsUrl // .targetUrl)"] | join("\n")) + "\n"
 , ($p.closingIssuesReferences.nodes[] | "## Issue #\(.number) \(.title)\n\(.url)\n\(.body)\n" + more(.comments; "comments") + ([.comments.nodes[] | "--- \(who) \(.createdAt)\n\(.body)"] | join("\n")) + "\n")
@@ -84,10 +84,9 @@ rest() {
     --slurpfile issues "$d/issues.json" '
 def more(total; shown; what): if total > shown then "!! only \(shown) of \(total) \(what) shown\n" else "" end;
 def who: .user.login // "ghost";
-def indent: gsub("\n"; "\n  ") | "  " + .;
 $pr[0] as $p | $rc[0] as $c
 | "# #\($p.number) \($p.title)\n\($p.html_url)\nstate=\(if $p.merged_at then "MERGED" else $p.state | ascii_upcase end) draft=\($p.draft) author=\($p | who) association=\($p.author_association) viewer=\($me[0].login)\nbase=\($p.base.ref) \($p.base.sha)\nhead=\($p.head.repo.full_name // "?"):\($p.head.ref) \($p.head.sha)\n(read through REST: closing issues are found from keywords in the body)\n\n## Body\n\($p.body // "")\n"
-, "## Commits\n" + more($p.commits; $commits[0] | length; "commits") + ([$commits[0][] | (.commit.message | split("\n")) as $l | "- \(.sha[0:9]) \($l[0])" + (($l[1:] | join("\n") | sub("^\\s+"; "")) as $b | if $b != "" then "\n" + ($b | indent) else "" end)] | join("\n")) + "\n"
+, "## Commits\n" + more($p.commits; $commits[0] | length; "commits") + ([$commits[0][] | "- \(.sha[0:9]) \(.commit.message | split("\n")[0])"] | join("\n")) + "\n"
 , "## Files\n" + more($p.changed_files; $files[0] | length; "files") + ([$files[0][] | "- \(.filename) +\(.additions) -\(.deletions)"] | join("\n")) + "\n"
 , ([($runs[0].check_runs[] | select(.status != "completed" or (.conclusion | IN("success", "skipped", "neutral") | not)) | "- \(.name): \(.conclusion // .status | ascii_upcase) \(.details_url)")
     , ($status[0].statuses[] | select(.state != "success") | "- \(.context): \(.state | ascii_upcase) \(.target_url)")] as $bad
