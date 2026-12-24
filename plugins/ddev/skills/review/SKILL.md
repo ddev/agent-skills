@@ -269,6 +269,9 @@ it, not like AI output.
   approval with nothing to fix is one or two sentences in total.
   Use a `1.` `2.` `3.` list for several points, with minor ones last under
   `Small things:`.
+- **Approval with suggestions:** say so in the first line, so the author
+  doesn't miss them, and say whether they need another review. For example,
+  "Approving, with two optional suggestions below. No new review needed."
 - **Plain:** short sentences. Avoid:
     - headings or bold lead-ins
     - restating the PR or a praise paragraph
