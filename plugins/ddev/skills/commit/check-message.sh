@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Checks a commit message, or with --body a PR or issue body, for the
 # problems reviewers flag most. Prints file:line: problem for each, and exits
-# 1 if it found any.
+# 1 if it found any. A long body gets a note, which doesn't change the exit
+# status.
 #
 # Usage: check-message.sh [--body] <file>
 
@@ -37,6 +38,7 @@ function check_words(s,    w) {
 }
 
 BEGIN {
+  max_prose = 300
   types = "^(build|chore|ci|docs|feat|fix|perf|refactor|style|test)(\\([^)]+\\))?!?: "
   words = "comprehensive|seamless(ly)?|genuine(ly)?|honest(ly)?|truly|really|perfect(ly)?|robust|powerful|effortless(ly)?|production-ready|tremendous(ly)?|dramatically|revolutionary|delve|elevate|unleash"
 }
@@ -93,12 +95,16 @@ fence { next }
     report(NR, "template comment left in")
 
   check_words(text)
+  if (!is_heading($0) && !is_trailer($0) && $0 !~ /^ *\|/)
+    prose += NF
   prev = $0
 }
 
 END {
   if (heading && !content)
     report(heading, "empty section: drop it, heading included")
+  if (prose > max_prose)
+    printf "%s: note: %d words outside code and tables; aim for under %d\n", file, prose, max_prose
   exit bad
 }
 ' "$1"
