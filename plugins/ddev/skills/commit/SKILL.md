@@ -183,45 +183,84 @@ Then reread the message twice: each claim against the diff and your runs, and
 the whole text as a reviewer who knows nothing else. Rewrite what that
 reviewer would have to read again.
 
-## 5. Run the checks and commit
+## 5. Update, check, and commit
 
-1. Read `git diff --cached` for comments that restate the code, and cut them.
-2. Run the lint and test commands that the repository's `AGENTS.md` names
-   for the changed files. Read the full output, without `tail`, `head`, or
-   `grep`.
-3. Fix every failure, including failures in changes you didn't write, and
-   stage the fixes. Run the checks again. Commit only after a passing run,
-   with no file changed since. This applies to an amend, squash, or reword
-   too.
-4. Commit with `git commit -F <file>` or `git commit --amend -F <file>`.
+Work in this order, so that one run of the checks is usually enough:
+
+1. Bring the branch [up to date](#bring-the-branch-up-to-date).
+2. Read the whole change as its reviewer will. Look for a simpler way to do
+   the same, leftovers from approaches you dropped, a missed edge case or
+   copy of the changed code, and comments that restate the code or run past
+   two lines. Fix small things, and ask before you change behavior or design.
+3. Run the lint and test commands that the repository's `AGENTS.md` names
+   for the changed files. If behavior changed, also search every package's
+   tests for the old output and for callers of the changed code, and run
+   those. Read the full output, without `tail`, `head`, or `grep`.
+4. Fix every failure, including failures in changes you didn't write, and
+   stage the fixes. Rerun the checks that read the files you fixed. Commit
+   only when every check has passed on the current files.
+5. Commit with `git commit -F <file>` or `git commit --amend -F <file>`.
+
+A passing run counts until a file that the check reads changes. A reword, a
+squash, or an amend of the message alone needs no new run. When unsure, stage
+everything and compare `git write-tree` with its output after the passing run.
 
 When the user asks to commit what is staged, commit it without asking why.
-Add only the fixes the checks need, and name them.
+Add only the fixes the checks need, and name them. Report anything else you
+would change.
 
-For an amend, squash, or fold, rewrite the body for the combined result.
-Check each earlier claim against the current diff, and remove what no
-longer holds. When the user wants one commit, fold fixes into it instead of
-adding commits.
+For an amend, squash, or fold, rewrite the body for the combined result, and
+remove claims that no longer hold. When the user wants one commit, fold fixes
+into it instead of adding commits.
 
-If the branch has an open PR, re-read its body against the whole branch.
-When this commit changes behavior or makes a claim in it untrue, write the
-new body to a file now, and apply it as step 6 says after the user pushes.
+If the branch has an open PR, write its new title and body to a file now when
+this commit makes them outdated, and apply them after the push.
 
 Report the commit title, the branch, the unpushed commits, any fixes you
-staged, and whether the PR body needs that update.
+staged, what you didn't test, and whether the branch is behind its base or
+the PR body needs an update.
+
+### Bring the branch up to date
+
+Do this before the checks, and again before every push. `<remote>` is
+`upstream`, or `origin` without one. `<base>` is the open PR's base branch, or
+the default branch.
+
+```bash
+git fetch <remote> <base>
+git log --oneline HEAD..<remote>/<base>
+```
+
+Name the base in the fetch. A plain `git fetch origin` also updates
+`origin/<branch>`, and then `--force-with-lease` overwrites commits that
+someone else pushed there.
+
+If the log lists commits:
+
+- **Rebase** when the branch isn't pushed yet, or when the next push rewrites
+  it anyway, as after an amend.
+- **Suggest a rebase** when only the rebase would need a force-push. Say how
+  many commits the branch is behind, and whether they change the same files.
+- **Leave it** when the branch is someone else's, unless the user asks.
+
+`git rebase --autostash <remote>/<base>` keeps uncommitted changes but
+unstages them, so stage the same files again. Report each conflict and how
+you resolved it.
 
 ## 6. Push, PR, and issue
 
 Pushing is the user's step. Push only when the user asks in this session and
-the repository allows it. After the user pushes:
+the repository allows it. Check before each push, not only the first, that the
+branch is still [up to date](#bring-the-branch-up-to-date).
+
+After the push:
 
 - To open the PR when the user asks:
   `gh pr create --title "<title>" --body-file <file>`.
-- With an open PR, re-read its title and body against the whole branch diff,
-  `git diff <base>...HEAD`. Update them with
-  `gh pr edit N --title "<title>" --body-file <file>` when a commit changed
-  behavior or made a claim untrue. Replace a predicted PR number or preview
-  link that turned out wrong.
+- With an open PR, compare its title and body with the whole branch diff,
+  `git diff <remote>/<base>...HEAD`. Update what is no longer true with
+  `gh pr edit N --title "<title>" --body-file <file>`, including a predicted
+  PR number or preview link that turned out wrong.
 
 Draft an issue the same way, and give each alternative one line: what it
 is, and why it lost. Show the file. Create it with
