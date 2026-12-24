@@ -76,15 +76,29 @@ other section, heading included, that has nothing to say.
   such as an issue, a Discord thread, or an email the user mentions. Keep
   `- Fixes #N` when there is an issue, and drop the placeholder line when
   there is none.
-- **How This PR Solves The Issue:** the decision and why. For many similar
-  changes, such as commands, keys, or versions, use a table with one row per
-  change. When the change shows on screen or is about speed, show before and
-  after output or timings from real runs.
-- **Automated Testing Overview:** the tests added, and what ran where, naming
-  who ran it: "Claude Code ran `go test ./pkg/ddevapp -run TestX` on Linux".
-  Name the platforms nobody tested. Never claim a run that didn't happen.
+- **How This PR Solves The Issue:** the decision and why, in a few sentences.
+  When two or more cases behave differently now, compare them in a table, as
+  below. The table replaces the prose about those cases.
+- **Automated Testing Overview:** the tests added or changed and what they
+  cover, one line each. CI already shows lint results and which tests pass,
+  so leave those out. Mention a run only when CI can't repeat it, such as a
+  VM, a manual check, or a measurement: give the result and who ran it, as in
+  "Claude Code measured this on Fedora". Never claim a run that didn't happen.
 - Known gaps, follow-ups, and what a reviewer should confirm by hand get one
   line each, in the section they fit.
+
+### Before and after table
+
+One row per case, with values from real runs and a few words in each cell:
+
+| Case | Before | After |
+| --- | --- | --- |
+| `ddev start` with nothing to change | `.env` is rewritten | `.env` is not touched |
+| Saving `C:\new\table` | Reads back as `C:\newtable` | Reads back unchanged |
+
+It suits behavior, output, timings, sizes, and versions. For new commands,
+keys, or options, use one row for each with what it does. A single case is a
+sentence, not a table.
 
 ### Manual Testing Instructions
 
@@ -129,9 +143,10 @@ gh api 'repos/<owner>/<repo>/issues?state=all&per_page=1' --jq '.[0].number + 1'
 
 ### Length and wording
 
-A finished message should read in under a minute. State each fact once, in
-the section it belongs to. A section longer than a handful of lines is
-narrating the diff.
+Write for a person who hasn't seen the code or this session. Aim for under
+300 words outside code blocks and tables, and for much less when the change is
+small. State each fact once, in the section it belongs to. A section longer
+than a handful of lines is narrating the diff.
 
 Many readers are not native English speakers. The first three rules come
 from [ASD-STE100](https://en.wikipedia.org/wiki/Simplified_Technical_English):
@@ -161,7 +176,12 @@ inline, such as `git commit -m "$(cat <<'EOF' ...)"` or
 It reports a title that is off-format or too long, line breaks inside a
 paragraph, which GitHub shows as `<br>`, template comments, `REPLACE_ME`
 placeholders, empty sections, and words from the organization's list. Fix
-what it reports. Then reread each claim against the diff and your runs.
+what it reports. A `note:` about length doesn't fail the check: cut what the
+reviewer can do without, and keep the rest only when a large change needs it.
+
+Then reread the message twice: each claim against the diff and your runs, and
+the whole text as a reviewer who knows nothing else. Rewrite what that
+reviewer would have to read again.
 
 ## 5. Run the checks and commit
 
