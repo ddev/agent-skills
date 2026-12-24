@@ -28,8 +28,9 @@ self-hosted sessions, read `<skill dir>/github-rest.md`.
   code that the earlier review covered but the new commits now affect.
 - **Local branch or last commit:** use the local build as the candidate.
   Compare a branch with its intended target; compare the last commit with its
-  first parent unless the user gives another base. Check that the commit body
-  describes the resulting behavior, not the steps that led to it.
+  first parent unless the user gives another base. Without an open PR, check
+  that the commit body describes the resulting behavior, not the steps that
+  led to it, because it becomes the PR body.
 - **Read only** (the user asks only to read the diff, or for a quick look):
   steps 1 and 3, without builds or Docker. Say in the answer that nothing
   ran.
@@ -207,8 +208,10 @@ do, and compare it with the intended target branch at a recorded SHA.
 
 ## 3. What to look for
 
-- **Every claim holds up:** the PR body, docs, commit messages and code
-  comments, checked against the code and your runs.
+- **Every claim holds up:** the PR body, docs and code comments, checked
+  against the code and your runs. Skip the commit messages of a PR, even when
+  they are outdated or differ from the PR body. DDEV squash-merges with only
+  the PR title, so they never reach `main`.
 - **Is the change needed at all,** and is there a simpler design? A new flag,
   key binding, config option or command has to be maintained forever.
 - **Who does the work.** Prefer DDEV handling something itself over asking
