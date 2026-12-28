@@ -16,10 +16,12 @@ Skills for DDEV maintainers working with coding agents.
 claude plugin install ddev --marketplace ddev/agent-skills
 ```
 
-In Claude Code cloud and self-hosted sessions, `gh` passes on only `gh api` REST
-requests. The scripts fall back to REST there, which needs jq, and
-[`github-rest.md`](plugins/ddev/skills/review/github-rest.md) gives the
-skills REST forms of the other `gh` commands.
+In Claude Code cloud sessions, `gh` passes on only `gh api` REST requests. The
+scripts fall back to REST there, which needs jq. In self-hosted sessions, `gh`
+is the machine's own. To let every session on that machine use your account,
+run `gh auth login --hostname github.com --with-token` there and paste a token.
+Without a sign-in, the skills use the GitHub MCP tools for what those cover.
+[`github-rest.md`](plugins/ddev/skills/review/github-rest.md) has the details.
 
 A plugin installed on your own machine isn't in those sessions. They get the
 plugins and skills of your claude.ai account and organization instead, so add
