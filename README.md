@@ -18,9 +18,9 @@ claude plugin install ddev --marketplace ddev/agent-skills
 
 In Claude Code cloud sessions, `gh` passes on only `gh api` REST requests. The
 scripts fall back to REST there, which needs jq. In self-hosted sessions, `gh`
-is the machine's own, so sign it in there with `gh auth login` if every session
-on that machine may use your account. Without a sign-in, the skills use the
-GitHub MCP tools for what those cover.
+is the machine's own. To let every session on that machine use your account,
+run `gh auth login --hostname github.com --with-token` there and paste a token.
+Without a sign-in, the skills use the GitHub MCP tools for what those cover.
 [`github-rest.md`](plugins/ddev/skills/review/github-rest.md) has the details.
 
 A plugin installed on your own machine isn't in those sessions. They get the

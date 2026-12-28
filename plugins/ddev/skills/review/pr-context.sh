@@ -15,7 +15,8 @@ name=${repo#*/}
 # self-hosted runner whose workspace nobody signed in.
 no_gh() {
   echo "$1. In a Claude Code self-hosted runner session, don't sign gh in yourself;" >&2
-  echo "use the GitHub MCP tools (mcp__github__*) that $(cd "$(dirname "$0")" && pwd)/github-rest.md lists." >&2
+  echo "$(cd "$(dirname "$0")" && pwd)/github-rest.md lists the GitHub MCP tools to use," >&2
+  echo "and says how the user can sign gh in if they want to." >&2
   exit 1
 }
 command -v gh > /dev/null || no_gh "gh isn't installed"

@@ -17,8 +17,26 @@ but it isn't on the Bash `PATH`. So there, either:
   through the session's own proxy.
 
 Don't run `gh auth login` or `gh auth switch`, or set `GH_TOKEN` or
-`GITHUB_TOKEN`, on a runner: other sessions share that sign-in. Signing in is
-up to the user.
+`GITHUB_TOKEN`, on a runner: other sessions share that sign-in, so it is the
+user's choice.
+
+When a step needs `gh`, because the MCP tools have no equivalent or can't
+reach the repository, tell the user what is missing and how to sign in if
+they want to. Ask once, and continue with what works. Give them:
+
+- the machine, from `hostname`, and the account, from `whoami`. They run the
+  command in their own terminal there.
+- that every session on that machine can then act as their GitHub account.
+- where to create a classic token with the scopes that `gh` asks for:
+  <https://github.com/settings/tokens/new?scopes=repo,read:org,gist>
+- the command. It waits for the token: paste it, then press Enter and Ctrl-D.
+
+  ```bash
+  gh auth login --hostname github.com --with-token
+  ```
+
+They should never paste the token into the chat. Once they say it's done,
+check with `gh api user --jq .login`.
 
 The MCP tools reach only the repositories attached to the session. When one
 is missing, ask the user to attach it, and otherwise work from git and from

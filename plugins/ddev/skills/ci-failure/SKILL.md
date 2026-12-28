@@ -25,7 +25,7 @@ The scripts need `jq`, and use two CLIs:
 
 | CLI | Used for | When it is missing or signed out |
 | --- | --- | --- |
-| `gh` | GitHub Actions logs and history, which GitHub serves only to a signed-in client | Install it from <https://cli.github.com>, then `gh auth login`. Until then, use the GitHub MCP tools that `github-rest.md` lists, if the session has them |
+| `gh` | GitHub Actions logs and history, which GitHub serves only to a signed-in client | Install it from <https://cli.github.com>, then `gh auth login`. On a Claude Code self-hosted runner, `github-rest.md` has the command to give the user, and the GitHub MCP tools to use without it |
 | `bk` | Searching all Buildkite builds, including retried jobs | Install it from <https://github.com/buildkite/cli>, then `bk auth login --org=ddev --token=<token>` with `read_builds` and `read_build_logs`, or `bk auth login --org=ddev` to sign in |
 
 The scripts check both and print what to do. Tell the user which one is

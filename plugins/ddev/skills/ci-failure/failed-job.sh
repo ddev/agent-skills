@@ -34,8 +34,9 @@ first_errors() {
 # self-hosted runner whose workspace nobody signed in.
 no_gh() {
   echo "Reading a GitHub Actions run needs the GitHub CLI \`gh\`, signed in; $1." >&2
-  echo "In a Claude Code self-hosted runner session, don't sign gh in yourself; use the GitHub MCP tools" >&2
-  echo "(mcp__github__*) that $(cd "$(dirname "$0")" && pwd)/../review/github-rest.md lists." >&2
+  echo "In a Claude Code self-hosted runner session, don't sign gh in yourself;" >&2
+  echo "$(cd "$(dirname "$0")/../review" && pwd)/github-rest.md lists the GitHub MCP tools to use," >&2
+  echo "and says how the user can sign gh in if they want to." >&2
   echo "Elsewhere, run \`gh auth login\`, or download the log from $url with \"Download log archive\"" >&2
   echo "and read it as a downloaded log." >&2
   exit 1
