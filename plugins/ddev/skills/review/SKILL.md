@@ -317,6 +317,11 @@ gh api -X POST 'repos/{owner}/{repo}/pulls/N/reviews' --input review.json
 #  "comments": [{"path": "...", "line": 123, "side": "RIGHT", "body": "..."}]}
 ```
 
+Post it with `gh api`, not the GitHub MCP server's
+`pull_request_review_write`, which drops the body of a pending review and
+still reports success. GitHub can't add a body to a review created without
+one. If `gh` isn't usable, `<skill dir>/github-rest.md` says what to do.
+
 GitHub allows one pending review per user. If `pr-context.sh` shows one from
 the viewer (`PENDING`), add each inline comment to it instead, and tell the
 user that the review already existed:
@@ -340,7 +345,18 @@ mutation($id: ID!, $body: String!) {
 
 Without GraphQL, `<skill dir>/github-rest.md` covers both steps.
 
-Then give the user the PR's "Files changed" link to finish the review.
+Read the review back before you say it's there, and compare it with what you
+sent. `<id>` is the number the POST returned as `id`, or the one in the
+review's `#pullrequestreview-<id>` URL:
+
+```bash
+gh api 'repos/{owner}/{repo}/pulls/N/reviews/<id>' --jq '.state, .body'
+gh api 'repos/{owner}/{repo}/pulls/N/reviews/<id>/comments' --jq '.[] | "\(.path): \(.body)"'
+```
+
+Then give the user the PR's "Files changed" link to finish the review. The
+diff shows only the inline comments, and the body is in the box that submits
+the review. When there are no inline comments, say so.
 
 ## 6. Clean up
 
