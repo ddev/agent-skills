@@ -34,7 +34,7 @@ first_errors() {
 # self-hosted runner whose workspace nobody signed in.
 no_gh() {
   echo "Reading a GitHub Actions run needs the GitHub CLI \`gh\`, signed in; $1." >&2
-  echo "In a Claude Code self-hosted runner session, don't sign gh in; use the GitHub MCP tools" >&2
+  echo "In a Claude Code self-hosted runner session, don't sign gh in yourself; use the GitHub MCP tools" >&2
   echo "(mcp__github__*) that $(cd "$(dirname "$0")" && pwd)/../review/github-rest.md lists." >&2
   echo "Elsewhere, run \`gh auth login\`, or download the log from $url with \"Download log archive\"" >&2
   echo "and read it as a downloaded log." >&2
@@ -170,10 +170,11 @@ EOF
   # buildkite/<pipeline> to GitHub, so read the history from there.
   gh_repo=$(jq -r '.pipeline.provider.url // "" | sub("^https://github.com/"; "")' "$out/build.json")
   [ -n "$gh_repo" ] || return 0
-  command -v gh > /dev/null || return 0
   echo
   echo "buildkite/$pipeline on the last 15 commits of $gh_repo's default branch, newest first, where it ran:"
-  if hist=$(gh api graphql -F owner="${gh_repo%%/*}" -F name="${gh_repo#*/}" -F context="buildkite/$pipeline" -f query='
+  if ! command -v gh > /dev/null; then
+    echo "  (skipped: gh isn't installed)"
+  elif hist=$(gh api graphql -F owner="${gh_repo%%/*}" -F name="${gh_repo#*/}" -F context="buildkite/$pipeline" -f query='
 query($owner: String!, $name: String!, $context: String!) {
   repository(owner: $owner, name: $name) { defaultBranchRef { target { ... on Commit {
     history(first: 15) { nodes { oid committedDate status { context(name: $context) { state targetUrl } } } } } } } }
@@ -183,7 +184,7 @@ query($owner: String!, $name: String!, $context: String!) {
   else
     status=$?
     if [ "$status" -eq 4 ]; then
-      echo "  (skipped: gh isn't signed in; the GitHub MCP tools can list the commit statuses)"
+      echo "  (skipped: gh isn't signed in)"
     else
       echo "(gh api graphql failed; reading through REST)" >&2
       history_rest "$gh_repo" "buildkite/$pipeline"

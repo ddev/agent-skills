@@ -15,9 +15,9 @@ prints `ddev` for `gh api 'repos/{owner}/{repo}' --jq .parent.owner.login`.
 In any other repository, tell the user that `/ddev:review` doesn't apply
 there, and review without it.
 
-In a Claude Code self-hosted runner session, or when `gh` isn't signed in
-or reports that GraphQL isn't available, read `<skill dir>/github-rest.md`
-first. It says when to use the GitHub MCP tools instead of `gh`.
+If `gh` isn't signed in, as in some Claude Code self-hosted runner sessions,
+or reports that GraphQL isn't available, read `<skill dir>/github-rest.md`.
+It says when to use the GitHub MCP tools instead of `gh`.
 
 ## Modes
 

@@ -1,43 +1,39 @@
 # GitHub when `gh` is limited
 
-Read this in a Claude Code self-hosted runner session, when `gh` says it
-isn't signed in (it suggests `gh auth login` and exits with status 4), or
-when `gh` answers `GitHub GraphQL is not available`.
+Read this when `gh` says it isn't signed in (it suggests `gh auth login` and
+exits with status 4), or when it answers `GitHub GraphQL is not available`.
 
-## Self-hosted runners
+## `gh` isn't signed in
 
 In a Claude Code self-hosted runner session, `gh` in Bash is the machine's
-own CLI, with the machine's sign-in. The session's system prompt says so.
-Runner sessions can carry a REST-only `gh` shim, but it isn't on the Bash
-`PATH`, so `gh` is either:
+own CLI, with the machine's sign-in. The runner also has a REST-only `gh`,
+but it isn't on the Bash `PATH`. So there, either:
 
-- not signed in: every command, `gh api` included, fails with `gh auth
-  login` advice.
-- signed in as whoever set up the workspace: it works, GraphQL included, but
-  it acts as that account for every session on the machine, including
-  sessions other people start.
+- the workspace's owner signed `gh` in. Use it as usual, GraphQL included,
+  unless the session's instructions limit it.
+- nobody did. Every command fails, `gh api` included, and `pr-context.sh`,
+  `mentions.sh` and `failed-job.sh` stop and point here. Use the GitHub MCP
+  tools (`mcp__github__*`) in the table below. git itself keeps working,
+  through the session's own proxy.
 
-Before using `gh` there, compare `gh api user --jq .login` with the
-session's own account, which the GitHub MCP tool `get_me` returns. When
-`gh` isn't signed in, or names another account, use the GitHub MCP tools
-(`mcp__github__*`) for GitHub steps; the table below maps the skills' steps
-to them. git itself keeps working, through the session's own proxy.
+Don't run `gh auth login` or `gh auth switch`, or set `GH_TOKEN` or
+`GITHUB_TOKEN`, on a runner: other sessions share that sign-in. Signing in is
+up to the user.
 
-Don't run `gh auth login` or `gh auth switch`, and don't set `GH_TOKEN` or
-`GITHUB_TOKEN`, in a runner workspace: other sessions share it and would act
-as that account. A session has the MCP tools only for repositories attached
-to it. When they are missing, ask the user to attach the repository, and
-otherwise work from git and from what the user pastes.
+The MCP tools reach only the repositories attached to the session. When one
+is missing, ask the user to attach it, and otherwise work from git and from
+what the user pastes.
 
 | Step | GitHub MCP tool |
 | --- | --- |
 | `pr-context.sh N` | `pull_request_read` with `method` `get`, `get_commits`, `get_files`, `get_check_runs`, `get_status`, `get_comments`, `get_reviews` and `get_review_comments` (threads with resolution); closing issues from `issue_read` `get` and `get_comments` |
+| `test-history.sh` | no equivalent for GitHub; its Buildkite half needs only `bk` |
 | `mentions.sh N` | no equivalent; `issue_read` `get` lists up to 5 PRs that close it, in `closed_by_pull_requests` |
 | `failed-job.sh` on a GitHub Actions URL | `actions_get` `get_workflow_run`, `actions_list` `list_workflow_jobs` with the run ID, `get_job_logs` with `job_id`, `return_content` and `tail_lines`, and `actions_list` `list_workflow_runs` with the workflow ID for history |
 | `gh pr view`, `gh pr diff` | `pull_request_read` `get`, `get_diff` |
 | `gh pr create`, `gh pr edit` | `create_pull_request`, `update_pull_request` |
 | `gh issue view --comments`, `gh issue create` | `issue_read` `get` and `get_comments`, `issue_write` `create` |
-| a pending review | `pull_request_review_write` `create` with no `event`, then `add_comment_to_pending_review`; it adds to the session account's existing pending review too |
+| a pending review | see [Pending reviews](#pending-reviews) and [Other tools](#other-tools) |
 
 `failed-job.sh` on a public Buildkite URL works without `gh`; it skips only
 the GitHub history.
@@ -65,7 +61,7 @@ a fork. Name the upstream repository instead when the request is about it.
 | `gh issue view M --comments` | `gh api 'repos/<owner>/<repo>/issues/M' --jq '.title, .body'`, then `gh api 'repos/<owner>/<repo>/issues/M/comments' --jq '.[] \| "--- \(.user.login)\n\(.body)"'` |
 | `gh issue create --title T --body-file F` | `gh api 'repos/<owner>/<repo>/issues' -f title=T -F body=@F` |
 
-### Pending reviews
+## Pending reviews
 
 Creating a pending review is already REST: `POST .../pulls/N/reviews` with no
 `event`. REST can't add a comment to a pending review that already exists,
@@ -90,5 +86,7 @@ gh api -X PUT 'repos/<owner>/<repo>/pulls/N/reviews/<id>' -F body=@body.md
 
 In the REST output, a review's `id` is the number these routes take.
 
-An agent with GitHub MCP tools can use them instead, as the table under
-"Self-hosted runners" shows.
+## Other tools
+
+An agent with GitHub MCP tools can use them for the same steps; their pending
+review tools can add comments to an existing pending review.

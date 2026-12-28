@@ -102,7 +102,8 @@ github() {
     return 0
   fi
   if ! gh auth status > /dev/null 2>&1; then
-    echo "Skipping GitHub: \`gh\` is not signed in. Run \`gh auth login\`." >&2
+    echo "Skipping GitHub: \`gh\` is not signed in. The user can run \`gh auth login\`; in a Claude Code" >&2
+    echo "self-hosted runner session, don't run it yourself, because other sessions share that sign-in." >&2
     return 0
   fi
   # Newer gh refuses to print a log with colors without this flag, which

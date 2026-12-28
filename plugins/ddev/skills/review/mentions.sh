@@ -14,7 +14,7 @@ name=${repo#*/}
 # gh exits with status 4 when it has no sign-in, as on a Claude Code
 # self-hosted runner whose workspace nobody signed in.
 no_gh() {
-  echo "$1. In a Claude Code self-hosted runner session, don't sign gh in;" >&2
+  echo "$1. In a Claude Code self-hosted runner session, don't sign gh in yourself;" >&2
   echo "use the GitHub MCP tools (mcp__github__*) that $(cd "$(dirname "$0")" && pwd)/github-rest.md lists." >&2
   exit 1
 }
