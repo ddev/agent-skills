@@ -47,9 +47,21 @@ does:
 gh api -X PUT 'repos/<owner>/<repo>/pulls/N/reviews/<id>' -F body=@body.md
 ```
 
+That fails with `Could not edit a review with a missing body` when the review
+was created without one. Replace the review as above instead.
+
 In the REST output, a review's `id` is the number these routes take.
 
 ## Other tools
 
-An agent with GitHub MCP tools can use them for the same steps; their pending
-review tools can add comments to an existing pending review.
+An agent with GitHub MCP tools can use them for the same steps, except for a
+pending review's body. `pull_request_review_write` with `create` and no
+`event` drops `body` and still reports success, until
+[github/github-mcp-server#3953](https://github.com/github/github-mcp-server/pull/3953)
+is released. So create pending reviews with `gh api` when it is signed in as
+the user.
+
+Without a usable `gh`, create the pending review with that tool, and add each
+point with `add_comment_to_pending_review`. Show the user the top-level text,
+and tell them to paste it when they submit, because the review doesn't have
+it. Read the comments back with `pull_request_read` `get_review_comments`.
