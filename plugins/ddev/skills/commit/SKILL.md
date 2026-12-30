@@ -148,16 +148,10 @@ Write for a person who hasn't seen the code or this session. Aim for under
 small. State each fact once, in the section it belongs to. A section longer
 than a handful of lines is narrating the diff.
 
-Many readers are not native English speakers. The first three rules come
-from [ASD-STE100](https://en.wikipedia.org/wiki/Simplified_Technical_English):
-
-- At most 20 words in an instruction, and 25 in a description
-- Active voice that names who acts
-- One name for one thing throughout
-- One action per step in Manual Testing Instructions
-- A "why" in its own clause, not in a parenthetical
-- One connective per sentence, such as so, which, or because. None reads
-  choppy, and more read as dense prose.
+Many readers are not native English speakers, so use plain words and natural
+sentences that name who acts, one name for one thing throughout, and one action
+per step in Manual Testing Instructions. Put each issue or PR you link on its
+own list line, such as `- #N`, because GitHub then shows its title.
 
 End with the attribution from the organization `AGENTS.md`. The PR
 description is the same text without the `Co-Authored-By` trailer.
@@ -190,8 +184,9 @@ Work in this order, so that one run of the checks is usually enough:
 1. Bring the branch [up to date](#bring-the-branch-up-to-date).
 2. Read the whole change as its reviewer will. Look for a simpler way to do
    the same, leftovers from approaches you dropped, a missed edge case or
-   copy of the changed code, and comments that restate the code or run past
-   two lines. Fix small things, and ask before you change behavior or design.
+   copy of the changed code, and comments that restate the code or break the
+   repository's comment rules. Fix small things, and ask before you change
+   behavior or design.
 3. Run the lint and test commands that the repository's `AGENTS.md` names
    for the changed files. If behavior changed, also search every package's
    tests for the old output and for callers of the changed code, and run
@@ -209,9 +204,19 @@ When the user asks to commit what is staged, commit it without asking why.
 Add only the fixes the checks need, and name them. Report anything else you
 would change.
 
+Until the first push, keep one commit on the branch: amend follow-up fixes
+into it, and add a second commit only for an unrelated change. After a push, it
+depends on where the fix comes from:
+
+- **You found the problem yourself:** amend, and say that the next push needs
+  `--force-with-lease`.
+- **It comes from a review or a CI failure, someone already reviewed the PR, or
+  the branch is someone else's:** a new commit on top, with a short message of
+  its own, so the reviewer sees what changed.
+- **Not sure which:** ask.
+
 For an amend, squash, or fold, rewrite the body for the combined result, and
-remove claims that no longer hold. When the user wants one commit, fold fixes
-into it instead of adding commits.
+remove claims that no longer hold.
 
 If the branch has an open PR, write its new title and body to a file now when
 this commit makes them outdated, and apply them after the push.

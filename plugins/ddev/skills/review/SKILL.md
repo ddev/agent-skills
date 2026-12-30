@@ -31,9 +31,10 @@ self-hosted sessions, read `<skill dir>/github-rest.md`.
   first parent unless the user gives another base. Without an open PR, check
   that the commit body describes the resulting behavior, not the steps that
   led to it, because it becomes the PR body.
-- **Read only** (the user asks only to read the diff, or for a quick look):
-  steps 1 and 3, without builds or Docker. Say in the answer that nothing
-  ran.
+- **Read only** (the user asks only to read the diff, for a quick look, or
+  what they need to review): steps 1 and 3. Don't build, use Docker, or run
+  the changed code or its tests, also not with stubs. Say that nothing ran, and
+  offer the test in one line.
 - **Review comments on the user's own PR:** check each comment against the
   current code, fix the ones that hold up, and draft the replies. Resolve
   threads only when asked.
@@ -197,7 +198,14 @@ Then:
 - **Test each path the change affects,** such as a database-specific or
   Docker versus Podman branch, and name the ones you couldn't test.
 - Run only the relevant tests, log long runs to a file, and read their exit
-  status before reporting.
+  status before reporting. Don't repeat a test that CI already passed on this
+  commit, except on another engine, on the baseline, or without the fix.
+- **Save waiting time.** Run slow steps that don't depend on each other at
+  the same time, such as downloading one build while you compile the other.
+  Anything that uses Docker still runs one at a time, under the lock.
+- **Say how long.** When you start or wait on something that takes more than
+  a minute, tell the user roughly how much time is left. Base it on an
+  earlier run or the log when you can, and say when it's a guess.
 
 Keep ddev builds and test projects under `~/tmp`, never fake `HOME`, and
 pass `-y` to `ddev start`. `DDEV_XDG_CONFIG_HOME` isolates the config but
@@ -209,21 +217,19 @@ do, and compare it with the intended target branch at a recorded SHA.
 ## 3. What to look for
 
 - **Every claim holds up:** the PR body, docs and code comments, checked
-  against the code and your runs. Skip the commit messages of a PR, even when
-  they are outdated or differ from the PR body. DDEV squash-merges with only
-  the PR title, so they never reach `main`.
+  against the code and your runs. Look for docs pages the PR forgot, pages that
+  contradict each other, and a body that went stale after later commits. Skip
+  the commit messages of a PR: DDEV squash-merges with only the PR title, so
+  they never reach `main`.
 - **Is the change needed at all,** and is there a simpler design? A new flag,
-  key binding, config option or command has to be maintained forever.
+  key binding, config option or command has to be maintained forever. Look for
+  needless indirection, dead branches, and duplicated logic that can drift
+  apart. Judge helpers by what they clarify or keep consistent, not by how
+  many callers they have.
 - **Who does the work.** Prefer DDEV handling something itself over asking
   users or add-on maintainers to change their files.
-- **Prefer the simplest design that preserves clarity.** Look for needless
-  indirection, dead branches, and duplicated logic that can drift apart.
-  Judge helpers by what they clarify or keep consistent, not caller count.
 - **Fit with existing practice:** existing helpers, the docs layout, and the
   config schema, including global versus project settings.
-- **Docs and the PR body match the code:** pages the PR forgot,
-  contradictions between pages, and a body that went stale after later
-  commits.
 - **Comments** that are verbose, stale, or missing where the code isn't
   obvious.
 - **Edge cases and safety:** secrets in output, case-insensitive filesystems,
@@ -249,7 +255,9 @@ Then:
    the output differed. Mark evidence that comes only from reading code or
    CI; never imply a run you didn't do.
 2. **Problems,** most important first, each marked as a blocker, worth fixing
-   here, minor, or a follow-up. Mark the ones you couldn't confirm.
+   here, minor, or a follow-up. Say in plain words what goes wrong for whom,
+   whether it's in the code, the docs or only the PR body, and what to change.
+   Mark the ones you couldn't confirm.
 3. **Not tested:** what you couldn't run, and why. Missing evidence is not
    success.
 
@@ -262,13 +270,13 @@ it, not like AI output.
 
 - **Result first:** the first line says what the reader needs to know, such
   as "Works for me, approving.", "This breaks `ddev start` on Podman." or
-  "Two things to fix before merge." What was tested goes in the second
-  paragraph, never first. Maintainers skim, so don't open with "Claude Code
-  tested..." and leave the verdict for later.
+  "Two things to fix before merge." Maintainers skim, so what was tested goes
+  in the second paragraph.
 - **Short:** two or three sentences per point, plus a snippet if it helps. An
-  approval with nothing to fix is one or two sentences in total.
-  Use a `1.` `2.` `3.` list for several points, with minor ones last under
-  `Small things:`.
+  approval with nothing to fix is one or two sentences in total, without what
+  was tested. Ask for a fix you want in this PR, and don't add that a follow-up
+  is fine too. Use a `1.` `2.` `3.` list for several points, with minor ones
+  last under `Small things:`.
 - **Approval with suggestions:** say so in the first line, so the author
   doesn't miss them, and say whether they need another review. For example,
   "Approving, with two optional suggestions below. No new review needed."
@@ -375,6 +383,6 @@ prune.
 - Docker images and containers this review created, unless other projects
   use them
 
-If the verdict is "Ready to merge", clean up without asking and list what you
-removed. If not, list what's left and ask before deleting anything. Leave the
-user's checked-out branch as it was.
+Clean up without asking, whatever the verdict, and list what you removed.
+Keep what the user asked you to keep. Leave the user's checked-out branch as
+it was.

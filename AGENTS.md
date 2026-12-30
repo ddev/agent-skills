@@ -25,8 +25,8 @@ requests and writing style follow DDEV's
 - Codex and other agents use these skills too. Refer to bundled scripts as
   `<skill dir>/script.sh`, and keep the steps free of Claude Code-only
   features. Claude Code-only frontmatter, such as `effort`, is fine.
-- Keep `SKILL.md` under 500 lines. Move long reference material into a file
-  next to it and say when to read it.
+- Keep `SKILL.md` under 500 lines, and this file under 200. Move long
+  reference material into a file next to it and say when to read it.
 
 ## Scripts
 
