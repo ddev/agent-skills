@@ -9,6 +9,11 @@ The result is the answer to one question, such as "does `main` do this too?",
 shown by the same steps on each build. One run per build is enough, unless it's
 a race.
 
+Start with a message to the user, in the same turn as your first command: what
+you will run, why, and how many minutes it takes. They wait for the result and
+can't see what you are doing. "I'll run `ddev start` with a stopped project on
+`main` and on the PR, to see which message it prints. About 5 minutes."
+
 1. Get the build, and the one to compare it with, if the old behavior matters:
 
    ```bash
@@ -37,7 +42,8 @@ a race.
 
    Runs from all sessions take turns, because each build brings its own
    `ddev-router`. The user often has several reviews going, so start it in the
-   background and go on reading while it waits.
+   background and go on reading while it waits. A `timeout` around `try.sh`
+   counts the waiting too, so put it around the slow command in the script.
 
 4. Delete `~/tmp/try-N`.
 

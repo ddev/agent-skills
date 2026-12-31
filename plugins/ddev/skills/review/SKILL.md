@@ -10,11 +10,14 @@ change, and the user can merge after that. The review was good if nobody finds
 another real problem in this diff later, and nothing in it turns out wrong.
 
 How you get there is up to you. Run something only if its result could change
-the verdict, and only once, unless it's a race. Before the first run, tell the
-user what you will run, why, and roughly how long it takes, and go on without
-waiting. If it needs more than about 20 minutes, ask first. If it takes much
-longer than you said, stop and report what is still open. Time spent waiting for
-another session's run doesn't count.
+the verdict, and only once, unless it's a race.
+
+Send the user a message in the same turn as the first download, build, VM or
+run: what you will run, why, and how many minutes it takes. They wait for the
+result and can't see what you are doing. Go on without waiting for an answer,
+unless it needs more than about 20 minutes. If it takes much longer than you
+said, stop and report what is still open. Time spent waiting for another
+session's run doesn't count.
 
 What you can't see from the code:
 
@@ -22,6 +25,9 @@ What you can't see from the code:
   OrbStack, so don't repeat them. Check in `gh pr checks N` that they ran on the
   last commit: with `[skip ci]` or `[only ...]` in its subject, jobs are missing,
   or pass in seconds without testing.
+- An add-on's CI runs only the latest DDEV release and `HEAD`. Check that the
+  oldest version its `ddev_version_constraint` allows has everything the add-on
+  uses, also what DDEV's docs recommend today.
 - CI never shows what a user sees, such as the messages and the result of the
   PR's manual testing steps.
 - Reviewers here mostly find a value, setting or state that the PR doesn't
@@ -79,7 +85,8 @@ fits any PR.
   it has one. A blocker also gets the commands that show it.
 - State what you confirmed, without "maybe", and leave out the rest. A fix you
   suggest is a claim too, so try it or call it untested.
-- No praise, no summary of the PR, and nothing about who tested what.
+- With comments on lines, the body points to them: "See the inline comment."
+- No praise, no summary of the PR, and nothing about CI or who tested what.
 - Start an optional point with "Optional:", and keep only those worth another
   push, because authors fix them all.
 - End with that last line, naming the agent you are.

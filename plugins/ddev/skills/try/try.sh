@@ -55,7 +55,9 @@ if ! docker port ddev-router 10999 >/dev/null 2>&1 && (exec 3<>/dev/tcp/127.0.0.
   ddev config global --traefik-monitor-port="$port" >/dev/null
 fi
 
-# The directory's name becomes the project's name.
-mkdir "$dir/$(basename "$dir")"
-cd "$dir/$(basename "$dir")"
+# The directory's name becomes the project's name. Lowercase, because Docker's
+# names for the project's volumes and network are.
+project=$(basename "$dir" | tr '[:upper:]' '[:lower:]')
+mkdir "$dir/$project"
+cd "$dir/$project"
 bash "$script"

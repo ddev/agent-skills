@@ -29,6 +29,8 @@ description: Put a finished review draft on a pull request in a DDEV repository 
    ```
 
 4. Give the user the link to submit it: `https://github.com/<owner>/<repo>/pull/N/files`.
+   Name the reviews that block a merge first, and say that nobody else sees them
+   yet, so the PR can be merged without the fix.
 
 GitHub allows one pending review per person on a PR. If the user already has
 one, never delete it, because it holds their own words. Add to it through
