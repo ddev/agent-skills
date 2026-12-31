@@ -6,9 +6,13 @@ Skills for DDEV maintainers working with coding agents.
 
 | Skill | What it does |
 |---|---|
-| [`/ddev:ci-failure`](plugins/ddev/skills/ci-failure/SKILL.md) | Diagnoses a failing CI job from a GitHub Actions or Buildkite URL, or a downloaded log: finds the first real error, checks the job's recent history to tell a regression from an intermittent or upstream failure, and fixes the cause. Ask "is it intermittent?" with the run URL, or run `/ddev:ci-failure <url>`. Needs bash, git and a signed-in [gh](https://cli.github.com/), jq for Buildkite, an authorized [bk](https://github.com/buildkite/cli) to find every Buildkite failure of a test, and Docker with DDEV to reproduce. |
-| [`/ddev:commit`](plugins/ddev/skills/commit/SKILL.md) | Writes a commit message that doubles as the PR description, runs the repository's checks, and commits locally; later it keeps the PR title and body in sync with the branch. Ask "make a branch and commit", or run `/ddev:commit`. Needs bash and git, plus a signed-in [gh](https://cli.github.com/) for PRs and issues. |
-| [`/ddev:review`](plugins/ddev/skills/review/SKILL.md) | Reviews a PR, branch or commit in a DDEV repository: runs it against a baseline build, reports evidence and gaps, and drafts a pending GitHub review. Ask "let's review 1234", or run `/ddev:review 1234`. Needs bash, git, a signed-in [gh](https://cli.github.com/), and Docker with DDEV, on Linux or macOS. On Windows, use WSL2. |
+| [`/ddev:ci-failure`](plugins/ddev/skills/ci-failure/SKILL.md) | Finds out why a GitHub Actions or Buildkite job failed, whether it will fail again, and how often a test fails, and fixes the cause when you ask. Give it the run URL, or ask "is it intermittent?". Needs a signed-in [gh](https://cli.github.com/), and [bk](https://github.com/buildkite/cli) to search all of Buildkite. |
+| [`/ddev:commit`](plugins/ddev/skills/commit/SKILL.md) | Runs the checks and commits locally, with a message that becomes the PR description. Say "commit" or "make a branch and commit". |
+| [`/ddev:issue`](plugins/ddev/skills/issue/SKILL.md) | Drafts a bug report or feature request, and creates it when you say so. Say "draft an issue". |
+| [`/ddev:pending-review`](plugins/ddev/skills/pending-review/SKILL.md) | Puts a finished review draft on a PR as a pending review, which only you see until you submit it. Say "post it as pending". Needs a signed-in [gh](https://cli.github.com/). |
+| [`/ddev:pr`](plugins/ddev/skills/pr/SKILL.md) | Pushes the branch, opens the PR, and keeps its title and description true. Say "open a PR" or "update the PR description". |
+| [`/ddev:review`](plugins/ddev/skills/review/SKILL.md) | Finds the problems in a PR, branch or commit, says what it will run and for how long, and drafts a review you can post. Say "let's review 1234". |
+| [`/ddev:try`](plugins/ddev/skills/try/SKILL.md) | Runs the same steps with one or more DDEV builds, such as a PR and `main`, apart from your own DDEV config, and deletes the test projects afterwards. Say "try PR 1234" or "does it happen on main too?". Needs Docker, on Linux or macOS. On Windows, use WSL2. |
 
 ## Install in Claude Code
 
@@ -17,9 +21,7 @@ claude plugin install ddev --marketplace ddev/agent-skills
 ```
 
 In Claude Code cloud and self-hosted sessions, `gh` passes on only `gh api` REST
-requests. The scripts fall back to REST there, which needs jq, and
-[`github-rest.md`](plugins/ddev/skills/review/github-rest.md) gives the
-skills REST forms of the other `gh` commands.
+requests, so the agent uses those instead of the other `gh` commands.
 
 A plugin installed on your own machine isn't in those sessions. They get the
 plugins and skills of your claude.ai account and organization instead, so add
